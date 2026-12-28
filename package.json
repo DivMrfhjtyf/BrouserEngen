@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "check": "node --check src/server.js"
+    "check": "node --check src/server.js && node --check src/services/worker.js"
   },
   "dependencies": {
     "@modelcontextprotocol/express": "2.0.3",
