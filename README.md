@@ -38,7 +38,7 @@ A job can be stored as queued in MongoDB, but it will not render until the worke
 ## Authentication
 
 - MCP, health, and API routes use `Authorization: Bearer <APP_TOKEN>`.
-- Browser dashboard uses HTTP Basic authentication: username `owner`, password is the same `APP_TOKEN`.
+- Browser dashboard uses HTTP Basic authentication with `DASHBOARD_USERNAME` (defaults to `owner`) and the private `DASHBOARD_PASSWORD` set in `.env`.
 - Download links accept either Bearer authentication or the dashboard's Basic authentication.
 - Use HTTPS whenever the service is reachable over the internet.
 - Never put the token in a URL, Blender script, Blender process arguments, or Blender environment.
@@ -57,7 +57,8 @@ A job can be stored as queued in MongoDB, but it will not render until the worke
 2. Copy `.env.example` to `.env`.
 3. Generate a high-entropy random token and set `APP_TOKEN` in `.env`.
 4. Start MongoDB and the app with Docker Compose.
-5. Open the dashboard using HTTP Basic authentication: username `owner`, password your `APP_TOKEN`.
+5. Set `DASHBOARD_USERNAME=owner` and choose a private `DASHBOARD_PASSWORD` with at least 16 characters in `.env`. Do not commit this file.
+6. Open the dashboard using HTTP Basic authentication with that username and password.
 
 The render worker and GraphQL endpoint are still being implemented, so do not treat the project as a finished rendering service yet.
 
