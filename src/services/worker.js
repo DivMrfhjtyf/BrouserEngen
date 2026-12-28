@@ -18,7 +18,7 @@ async function claimJob() {
   return Job.findOneAndUpdate(
     { status: "queued" },
     { $set: { status: "running", startedAt: new Date(), errorMessage: null } },
-    { sort: { createdAt: 1 }, new: true }
+    { sort: { createdAt: 1 }, returnDocument: "after" }
   ).select("+script");
 }
 
@@ -28,6 +28,9 @@ function runBlender(scriptPath, outputPath) {
     const child = spawn(blenderPath, [
       "--background",
       "--factory-startup",
+    // Without this, Blender exits with code 0 even when the script raises an error.
+    "--python-exit-code",
+    "1",
       "--python",
       scriptPath
     ], {
@@ -96,7 +99,7 @@ async function processOneJob() {
         $set: {
           status: "failed",
           finishedAt: new Date(),
-          errorMessage: String(error?.message || "Render failed").slice(0, 2000)
+          errorMessage: String(error?.message || "Render failed").slice(-2000)
         }
       }
     );
@@ -112,6 +115,16 @@ export function startRenderWorker() {
   console.log("Blender render worker started; polling MongoDB for queued jobs.");
 
   void (async () => {
+    // A restart kills any render in progress. Close those jobs, or they block new submissions forever.
+    try {
+      await Job.updateMany(
+        { status: "running" },
+        { $set: { status: "failed", finishedAt: new Date(), errorMessage: "Server restarted during the render." } }
+      );
+    } catch (error) {
+      console.error("Could not close interrupted jobs:", error?.message || error);
+    }
+
     while (!stopping) {
       try {
         const processed = await processOneJob();

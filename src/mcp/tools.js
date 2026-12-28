@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { createJob, getJob, listJobs } from "../services/jobs.js";
 
-const jobIdSchema = z.string().regex(/^[a-f\\d]{24}$/i, "Provide a valid job ID.");
+const jobIdSchema = z.string().regex(/^[a-f\d]{24}$/i, "Provide a valid job ID.");
 
 function textResult(value) {
   return { content: [{ type: "text", text: JSON.stringify(value, null, 2) }] };
@@ -69,7 +69,7 @@ export function createMcpServer() {
       const job = await getJob(job_id);
       if (!job) throw new Error("Job not found. Check the job ID.");
       if (job.status !== "completed") throw new Error(`Render is not ready. Current status: ${job.status}.`);
-      const base = process.env.PUBLIC_BASE_URL || "";
+      const base = (process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/+$/, "");
       return textResult({ job_id, download_url: `${base}/downloads/${job_id}` });
     }
   );
