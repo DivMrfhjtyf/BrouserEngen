@@ -4,12 +4,12 @@ A single-owner remote MCP server for submitting Blender renders from Claude or a
 
 ## Current implementation status
 
-This repository is being built in parts. This first commit establishes the Node.js project manifest, container foundations, environment template, and security defaults. The Express application, MCP tools, job queue, MongoDB models, GraphQL API, dashboard, and test scene are added in subsequent implementation steps.
+This repository is being built in parts. The first foundation commit establishes the Node.js project manifest, container foundations, environment template, and security defaults. The Express application, MCP tools, job queue, MongoDB models, GraphQL API, dashboard, and test scene are added in subsequent implementation steps.
 
 ## Planned architecture
 
 - Express application with long-token authentication.
-- Official MCP SDK using Streamable HTTP.
+- Official MCP TypeScript SDK v2 using Streamable HTTP.
 - MongoDB/Mongoose job history.
 - One-at-a-time render queue with a hard job timeout.
 - Separate headless Blender Linux x86_64 worker.
@@ -33,14 +33,20 @@ This repository is being built in parts. This first commit establishes the Node.
 
 The application entry point and worker orchestration are added in later parts, so this initial foundation is not yet a runnable service.
 
-## Versions selected
+## Versions checked on 28 December 2026
 
-- Node.js 26.13.0 LTS
-- Official MCP JavaScript SDK 1.32.3
+- Node.js 26.13.1 LTS
+- Official MCP server SDK 2.6.0
+- MCP Express adapter 2.0.3
+- MCP Node adapter 2.1.3 (Node Streamable HTTP transport)
 - Express 5.3.0
 - EJS 7.0.2
-- GraphQL.js 16.15.0
+- GraphQL.js 17.1.0
 - Mongoose 9.13.7
 - Blender 5.3.0 Linux x86_64
 
-Exact package versions are pinned in `package.json`. Verify the Blender download archive URL before building the image if Blender publishes a newer point release.
+Exact npm package versions are pinned in `package.json`. Blender's official Linux x86_64 archive is downloaded from the Blender 5.3 release directory.
+
+## Not tested yet
+
+No Docker image build, npm installation, Blender render, MCP client connection, database connection, or deployment has been run yet. This is a foundation commit, not a production-ready server.
