@@ -1,5 +1,4 @@
 import "dotenv/config";
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import express from "express";
@@ -7,42 +6,51 @@ import mongoose from "mongoose";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpServer } from "./mcp/tools.js";
-import { getJobForDownload } from "./services/jobs.js";
+import { getJobForDownload, listJobs } from "./services/jobs.js";
+import { requireBearerToken, requireDashboardLogin, requireEitherOwnerAuth } from "./auth.js";
 
 const {
-  APP_TOKEN,
   PORT = "3000",
   MONGODB_URI = "mongodb://127.0.0.1:27017/brouserengen",
   RENDER_ROOT = "/data/renders"
 } = process.env;
 
-if (!APP_TOKEN || APP_TOKEN.length < 32) {
-  throw new Error("APP_TOKEN is required and must contain at least 32 characters.");
-}
-
-function tokenMatches(candidate) {
-  if (typeof candidate !== "string") return false;
-  const expected = Buffer.from(APP_TOKEN);
-  const received = Buffer.from(candidate);
-  return expected.length === received.length && crypto.timingSafeEqual(expected, received);
-}
-
-function requireToken(req, res, next) {
-  const header = req.get("authorization") || "";
-  const match = /^Bearer (.+)$/i.exec(header);
-  if (!match || !tokenMatches(match[1])) {
-    return res.status(401).json({ error: "Unauthorized. Send Authorization: Bearer <APP_TOKEN>." });
-  }
-  next();
-}
-
 const app = express();
 app.disable("x-powered-by");
+app.set("view engine", "ejs");
+app.set("views", path.resolve(process.cwd(), "views"));
+
+// Protect every route. Browser pages use HTTP Basic (owner / APP_TOKEN);
+// MCP, health and GraphQL use Bearer. Downloads accept either method.
+app.use((req, res, next) => {
+  if (req.path === "/" || req.path === "/dashboard" || req.path.startsWith("/assets/")) {
+    return requireDashboardLogin(req, res, next);
+  }
+  if (req.path.startsWith("/downloads/")) {
+    return requireEitherOwnerAuth(req, res, next);
+  }
+  return requireBearerToken(req, res, next);
+});
+
 app.use(express.json({ limit: "1mb" }));
-app.use(requireToken);
+app.use("/assets", express.static(path.resolve(process.cwd(), "public"), { fallthrough: false, index: false }));
+
+app.get("/", (req, res) => res.redirect("/dashboard"));
+
+app.get("/dashboard", async (req, res, next) => {
+  try {
+    const result = await listJobs({ limit: 30, offset: 0 });
+    res.render("dashboard", { jobs: result.jobs, total: result.total });
+  } catch (error) {
+    next(error);
+  }
+});
 
 app.get("/health", (req, res) => {
-  res.json({ ok: true, database: mongoose.connection.readyState === 1 ? "connected" : "disconnected" });
+  res.json({
+    ok: true,
+    database: mongoose.connection.readyState === 1 ? "connected" : "disconnected"
+  });
 });
 
 app.get("/downloads/:jobId", async (req, res, next) => {
@@ -69,6 +77,8 @@ const nodeMcpHandler = toNodeHandler(mcpHandler);
 app.all("/mcp", (req, res) => {
   void nodeMcpHandler(req, res, req.body);
 });
+
+app.use((req, res) => res.status(404).send("Not found."));
 
 app.use((error, req, res, next) => {
   console.error("Request failed:", error?.message || "Unknown error");
