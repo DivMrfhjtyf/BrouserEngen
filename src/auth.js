@@ -8,7 +8,10 @@ function sameSecret(candidate, expected) {
 }
 
 function unauthorized(res, scheme = "Basic") {
-  res.set("WWW-Authenticate", scheme === "Basic" ? 'Basic realm="BrouserEngen owner dashboard", charset="UTF-8"' : 'Bearer realm="BrouserEngen MCP"');
+  const challenge = scheme === "Basic"
+    ? 'Basic realm="BrouserEngen owner dashboard", charset="UTF-8"'
+    : 'Bearer realm="BrouserEngen MCP"';
+  res.set("WWW-Authenticate", challenge);
   return res.status(401).send("Authentication required.");
 }
 
@@ -33,11 +36,18 @@ export function requireDashboardLogin(req, res, next) {
 
   const separator = decoded.indexOf(":");
   if (separator < 0) return unauthorized(res);
-
   const username = decoded.slice(0, separator);
   const password = decoded.slice(separator + 1);
+
   if (!sameSecret(username, "owner") || !sameSecret(password, config.appToken)) {
     return unauthorized(res);
   }
   return next();
+}
+
+export function requireEitherOwnerAuth(req, res, next) {
+  const header = req.get("authorization") || "";
+  const bearer = /^Bearer\s+(.+)$/i.exec(header);
+  if (bearer && sameSecret(bearer[1], config.appToken)) return next();
+  return requireDashboardLogin(req, res, next);
 }
