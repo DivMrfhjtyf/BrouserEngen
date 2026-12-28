@@ -10,9 +10,16 @@ const appToken = required("APP_TOKEN");
 if (appToken.length < 32) {
   throw new Error("APP_TOKEN must be at least 32 characters long. Generate a random secret; do not reuse a password.");
 }
+const dashboardUsername = process.env.DASHBOARD_USERNAME?.trim() || "owner";
+const dashboardPassword = required("DASHBOARD_PASSWORD");
+if (dashboardPassword.length < 16) {
+  throw new Error("DASHBOARD_PASSWORD must be at least 16 characters long. Set a private password in .env.");
+}
 
 export const config = Object.freeze({
   appToken,
+  dashboardUsername,
+  dashboardPassword,
   port: Number(process.env.PORT || 3000),
   mongodbUri: required("MONGODB_URI"),
   renderRoot: process.env.RENDER_ROOT || "/data/renders",
