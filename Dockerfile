@@ -8,6 +8,7 @@ RUN npm install --omit=dev
 
 COPY src ./src
 COPY public ./public
+COPY views ./views
 
 RUN mkdir -p /data/renders && chown -R node:node /app /data/renders
 USER node
