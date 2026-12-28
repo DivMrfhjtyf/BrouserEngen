@@ -55,7 +55,7 @@
       <p class="eyebrow">CONNECTION</p>
       <h2>MCP endpoint</h2>
       <p><code>/mcp</code> · Streamable HTTP · Bearer token required</p>
-      <p class="notice">The MCP job tools and MongoDB job history are present, but the Blender worker and GraphQL API are not yet enabled. A queued job will not render until the worker is installed.</p>
+      <p class="notice">The Blender worker is included in the Docker image and starts after MongoDB connects. Check the Render service logs for “Blender render worker started” and any Blender startup errors. GraphQL is not implemented yet. No render has been verified until a test job completes.</p>
     </section>
 
     <footer>Owner-only dashboard · Expose this service only over HTTPS.</footer>
