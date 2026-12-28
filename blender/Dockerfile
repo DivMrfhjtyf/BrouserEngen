@@ -5,6 +5,7 @@ ARG BLENDER_ARCHIVE=blender-5.3.0-linux-x64.tar.xz
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
+    wget \
     xz-utils \
     libx11-6 \
     libxi6 \
@@ -27,7 +28,8 @@ RUN test "$(dpkg --print-architecture)" = "amd64" \
     && wget -q "https://download.blender.org/release/Blender5.3/${BLENDER_ARCHIVE}" -O /tmp/blender.tar.xz \
     && tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1 \
     && rm /tmp/blender.tar.xz \
-    && ln -s /opt/blender/blender /usr/local/bin/blender
+    && ln -s /opt/blender/blender /usr/local/bin/blender \
+    && blender --version | head -n 1
 
 RUN useradd --create-home --uid 10001 blender
 USER blender
