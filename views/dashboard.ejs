@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrouserEngen · Owner dashboard</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="mark">BE</div>
+      <div>
+        <p class="eyebrow">PRIVATE RENDER SERVER</p>
+        <h1>BrouserEngen</h1>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">JOB HISTORY</p>
+          <h2>Render queue</h2>
+        </div>
+        <span class="count"><%= total %> total</span>
+      </div>
+      <% if (jobs.length === 0) { %>
+        <p class="empty">No render jobs have been submitted yet. When the render worker is enabled, jobs will appear here.</p>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Job</th><th>Status</th><th>Created</th><th>Output</th></tr></thead>
+            <tbody>
+              <% jobs.forEach((job) => { %>
+                <tr>
+                  <td><code><%= job.id %></code></td>
+                  <td><span class="status status-<%= job.status %>"><%= job.status %></span></td>
+                  <td><%= job.createdAt ? new Date(job.createdAt).toLocaleString() : "—" %></td>
+                  <td>
+                    <% if (job.status === "completed") { %>
+                      <a href="/downloads/<%= encodeURIComponent(job.id) %>">Download</a>
+                    <% } else if (job.errorMessage) { %>
+                      <span class="error" title="<%= job.errorMessage %>">Failed</span>
+                    <% } else { %>—<% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">CONNECTION</p>
+      <h2>MCP endpoint</h2>
+      <p><code>/mcp</code> · Streamable HTTP · Bearer token required</p>
+      <p class="notice">The MCP job tools and MongoDB job history are present, but the Blender worker and GraphQL API are not yet enabled. A queued job will not render until the worker is installed.</p>
+    </section>
+
+    <footer>Owner-only dashboard · Expose this service only over HTTPS.</footer>
+  </main>
+</body>
+</html>
