@@ -39,7 +39,7 @@ export function requireDashboardLogin(req, res, next) {
   const username = decoded.slice(0, separator);
   const password = decoded.slice(separator + 1);
 
-  if (!sameSecret(username, "owner") || !sameSecret(password, config.appToken)) {
+  if (!sameSecret(username, config.dashboardUsername) || !sameSecret(password, config.dashboardPassword)) {
     return unauthorized(res);
   }
   return next();
