@@ -32,25 +32,6 @@ services:
     networks:
       - app_internal
 
-  blender-worker:
-    build:
-      context: .
-      dockerfile: blender/Dockerfile
-    image: brouserengen-blender:5.3.0
-    profiles:
-      - worker
-    volumes:
-      - render_data:/data/renders
-    networks:
-      - app_internal
-    read_only: true
-    tmpfs:
-      - /tmp:size=512m
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-
 networks:
   app_internal:
     internal: true
