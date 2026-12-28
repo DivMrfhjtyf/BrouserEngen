@@ -8,6 +8,7 @@ import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpServer } from "./mcp/tools.js";
 import { getJobForDownload, listJobs } from "./services/jobs.js";
 import { requireBearerToken, requireDashboardLogin, requireEitherOwnerAuth } from "./auth.js";
+import { startRenderWorker } from "./services/worker.js";
 
 const {
   PORT = "3000",
@@ -20,7 +21,7 @@ app.disable("x-powered-by");
 app.set("view engine", "ejs");
 app.set("views", path.resolve(process.cwd(), "views"));
 
-// Protect every route. Browser pages use HTTP Basic (owner / APP_TOKEN);
+// Protect every route. Browser pages use the configured dashboard username and password;
 // MCP, health and GraphQL use Bearer. Downloads accept either method.
 app.use((req, res, next) => {
   if (req.path === "/" || req.path === "/dashboard" || req.path.startsWith("/assets/")) {
@@ -89,6 +90,7 @@ app.use((error, req, res, next) => {
 });
 
 await mongoose.connect(MONGODB_URI);
+startRenderWorker();
 const port = Number(PORT);
 app.listen(port, "0.0.0.0", () => {
   console.log(`BrouserEngen API listening on port ${port}`);
