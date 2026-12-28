@@ -1,0 +1,60 @@
+services:
+  mongo:
+    image: mongo:8.2
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - app_internal
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/brouserengen
+      RENDER_ROOT: /data/renders
+    ports:
+      - "3000:3000"
+    volumes:
+      - render_data:/data/renders
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - app_internal
+
+  blender-worker:
+    build:
+      context: .
+      dockerfile: blender/Dockerfile
+    image: brouserengen-blender:5.3.0
+    profiles:
+      - worker
+    volumes:
+      - render_data:/data/renders
+    networks:
+      - app_internal
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+networks:
+  app_internal:
+    internal: true
+
+volumes:
+  mongo_data:
+  render_data:
